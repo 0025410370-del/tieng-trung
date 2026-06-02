@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Học Tiếng Trung - Duolingo Mini</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #58cc02;
+            --primary-hover: #46a302;
+            --wrong: #ea2b2b;
+            --text-dark: #3c3c3c;
+            --bg-gray: #f7f7f7;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: white;
+            color: var(--text-dark);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px 20px 10px 20px;
+            box-sizing: border-box;
+        }
+
+        .progress-bar-container {
+            background-color: #e5e5e5;
+            border-radius: 16px;
+            height: 16px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background-color: var(--primary);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .question-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .word-bubble {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            background: var(--bg-gray);
+            padding: 15px 20px;
+            border-radius: 18px;
+            border: 2px solid #e5e5e5;
+        }
+
+        .audio-btn {
+            background: white;
+            border: 2px solid #e5e5e5;
+            border-bottom: 4px solid #e5e5e5;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.1s;
+        }
+
+        .audio-btn:active {
+            border-bottom-width: 2px;
+            transform: translateY(2px);
+        }
+
+        .chinese-word {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .pinyin {
+            color: #afafaf;
+            font-size: 18px;
+            margin-top: -5px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .option-card {
+            background: white;
+            border: 2px solid #e5e5e5;
+            border-bottom: 4px solid #e5e5e5;
+            border-radius: 16px;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        .option-card:hover {
+            background-color: var(--bg-gray);
+        }
+
+        .option-card.selected {
+            background-color: #ddf4ff;
+            border-color: #84d8ff;
+            border-bottom-width: 4px;
+            color: #1899d6;
+        }
+
+        footer {
+            width: 100%;
+            border-top: 2px solid #e5e5e5;
+            padding: 30px 20px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+        }
+
+        .footer-content {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .check-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-bottom: 4px solid #46a302;
+            border-radius: 16px;
+            padding: 16px 40px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 0.8px;
+            width: 100%;
+            transition: filter 0.2s;
+        }
+
+        .check-btn:disabled {
+            background-color: #e5e5e5;
+            border-bottom: 4px solid #cccccc;
+            color: #afafaf;
+            cursor: not-allowed;
+        }
+
+        /* Feedback Footer States */
+        .feedback-banner {
+            display: none;
+            width: 100%;
+            padding: 20px;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            box-sizing: border-box;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .feedback-container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .feedback-text {
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .correct-banner {
+            background-color: #d7ffb8;
+            color: #58a700;
+            border-top: 2px solid #b8f28b;
+        }
+
+        .wrong-banner {
+            background-color: #ffdfe0;
+            color: var(--wrong);
+            border-top: 2px solid #ffb3b5;
+        }
+
+        .next-btn {
+            border: none;
+            border-radius: 16px;
+            padding: 16px 40px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .correct-banner .next-btn {
+            background-color: var(--primary);
+            color: white;
+            border-bottom: 4px solid #46a302;
+        }
+
+        .wrong-banner .next-btn {
+            background-color: var(--wrong);
+            color: white;
+            border-bottom: 4px solid #ea2b2b;
+        }
+
+        .result-screen {
+            display: none;
+            text-align: center;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 70vh;
+        }
+
+        .result-screen h2 {
+            font-size: 32px;
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <header id="game-header">
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progress"></div>
+        </div>
+    </header>
+
+    <main id="game-container">
+        <div class="question-title">Chọn nghĩa đúng của từ sau:</div>
+        
+        <div class="word-bubble">
+            <button class="audio-btn" onclick="speakText()">🔊</button>
+            <div>
+                <div class="chinese-word" id="cn-word">你好</div>
+                <div class="pinyin" id="pinyin-word">nǐ hǎo</div>
+            </div>
+        </div>
+
+        <div class="options-grid" id="options">
+            </div>
+    </main>
+
+    <div class="result-screen" id="result-screen">
+        <h2>🎉 Chúc mừng bạn đã hoàn thành!</h2>
+        <p style="font-size: 18px; color: #777;">Bạn đã học thêm được các từ vựng cơ bản của DuChinese!</p>
+        <button class="check-btn" style="width: auto; margin-top: 20px;" onclick="resetGame()">Học lại từ đầu</button>
+    </div>
+
+    <footer id="game-footer">
+        <div class="footer-content">
+            <button class="check-btn" id="check-btn" disabled onclick="checkAnswer()">KIỂM TRA</button>
+        </div>
+    </footer>
+
+    <div class="feedback-banner correct-banner" id="correct-banner">
+        <div class="feedback-container">
+            <div class="feedback-text"><span>✔️</span> Chính xác! Bạn làm tốt lắm.</div>
+            <button class="next-btn" onclick="nextQuestion()">TIẾP TỤC</button>
+        </div>
+    </div>
+
+    <div class="feedback-banner wrong-banner" id="wrong-banner">
+        <div class="feedback-container">
+            <div class="feedback-text" id="wrong-text"><span>❌</span> Sai rồi! Đáp án đúng là: ...</div>
+            <button class="next-btn" onclick="nextQuestion()">TIẾP TỤC</button>
+        </div>
+    </div>
+
+    <script>
+        // Vocabulary list (DuChinese / Duolingo Beginner Chinese -> Vietnamese)
+        const vocabulary = [
+            { word: "你好", pinyin: "nǐ hǎo", meaning: "Xin chào", distractors: ["Tạm biệt", "Cảm ơn", "Xin lỗi"] },
+            { word: "谢谢", pinyin: "xièxie", meaning: "Cảm ơn", distractors: ["Không sao", "Xin chào", "Hẹn gặp lại"] },
+            { word: "再见", pinyin: "zàijiàn", meaning: "Tạm biệt", distractors: ["Xin lỗi", "Chào buổi sáng", "Hoan nghênh"] },
+            { word: "喝茶", pinyin: "hē chá", meaning: "Uống trà", distractors: ["Ăn cơm", "Uống nước", "Xem phim"] },
+            { word: "看书", pinyin: "kàn shū", meaning: "Đọc sách", distractors: ["Ngủ", "Đi học", "Nghe nhạc"] },
+            { word: "猫", pinyin: "māo", meaning: "Con mèo", distractors: ["Con chó", "Con chim", "Con cá"] },
+            { word: "苹果", pinyin: "píngguǒ", meaning: "Quả táo", distractors: ["Quả chuối", "Quả dưa hấu", "Quả cam"] }
+        ];
+
+        let currentIndex = 0;
+        let selectedAnswer = null;
+
+        function loadQuestion() {
+            if (currentIndex >= vocabulary.length) {
+                showResults();
+                return;
+            }
+
+            // Reset UI states
+            document.getElementById('correct-banner').style.display = 'none';
+            document.getElementById('wrong-banner').style.display = 'none';
+            document.getElementById('check-btn').disabled = true;
+            selectedAnswer = null;
+
+            // Update Progress Bar
+            const progressPercent = (currentIndex / vocabulary.length) * 100;
+            document.getElementById('progress').style.width = `${progressPercent}%`;
+
+            const currentData = vocabulary[currentIndex];
+            document.getElementById('cn-word').innerText = currentData.word;
+            document.getElementById('pinyin-word').innerText = currentData.pinyin;
+
+            // Mix correct answer with distractors
+            let options = [currentData.meaning, ...currentData.distractors];
+            options = options.sort(() => Math.random() - 0.5); // Shuffle array
+
+            const optionsGrid = document.getElementById('options');
+            optionsGrid.innerHTML = '';
+
+            options.forEach(option => {
+                const card = document.createElement('div');
+                card.className = 'option-card';
+                card.innerText = option;
+                card.onclick = () => selectOption(card, option);
+                optionsGrid.appendChild(card);
+            });
+
+            // Auto play voice when question loads
+            setTimeout(speakText, 300);
+        }
+
+        function selectOption(cardElement, optionValue) {
+            // Remove selection from all cards
+            document.querySelectorAll('.option-card').forEach(card => card.classList.remove('selected'));
+            
+            // Add selection to clicked card
+            cardElement.classList.add('selected');
+            selectedAnswer = optionValue;
+            
+            // Enable Check Button
+            document.getElementById('check-btn').disabled = false;
+        }
+
+        function checkAnswer() {
+            const currentData = vocabulary[currentIndex];
+            const isCorrect = selectedAnswer === currentData.meaning;
+
+            if (isCorrect) {
+                document.getElementById('correct-banner').style.display = 'flex';
+                confetti({ particleCount: 40, spread: 60, origin: { y: 0.8 } });
+            } else {
+                document.getElementById('wrong-text').innerHTML = `<span>❌</span> Đáp án đúng: <strong>${currentData.meaning}</strong>`;
+                document.getElementById('wrong-banner').style.display = 'flex';
+            }
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            loadQuestion();
+        }
+
+        function speakText() {
+            const currentData = vocabulary[currentIndex];
+            const utterance = new SpeechSynthesisUtterance(currentData.word);
+            utterance.lang = 'zh-CN';
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function showResults() {
+            document.getElementById('progress').style.width = `100%`;
+            document.getElementById('game-container').style.display = 'none';
+            document.getElementById('game-footer').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'flex';
+            
+            // Big celebration confetti
+            confetti({ particleCount: 150, spread: 80 });
+        }
+
+        function resetGame() {
+            currentIndex = 0;
+            document.getElementById('game-container').style.display = 'flex';
+            document.getElementById('game-footer').style.display = 'flex';
+            document.getElementById('result-screen').style.display = 'none';
+            loadQuestion();
+        }
+
+        // Initialize Game
+        loadQuestion();
+    </script>
+</body>
+</html>
